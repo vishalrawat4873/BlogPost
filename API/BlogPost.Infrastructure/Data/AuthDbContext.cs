@@ -46,17 +46,18 @@ namespace BlogPost.Infrastructure.Data
 
             //create and adming user    
             var adminUserId = "d613618d-b74e-414d-8a18-5addde6d751a";
-            var admin = new IdentityUser()
+            var admin = new IdentityUser
             {
                 Id = adminUserId,
                 UserName = "vishal@admin.com",
                 Email = "vishalrawatssr@gmail.com",
-                NormalizedUserName = "vishal@admin.com".ToUpper(),
-                NormalizedEmail = "vishalrawatssr@gmail.com".ToUpper()
+                NormalizedUserName = "VISHAL@ADMIN.COM",
+                NormalizedEmail = "VISHALRAWATSSR@GMAIL.COM",
+                EmailConfirmed = true,
+                PasswordHash = "AQAAAAIAAYagAAAAEKDaso1tZI6aXqQhY1hVJMdrCtFQouMbWUT46202T08idLx0GCX1dmBLnnswseu5lw==",
+                SecurityStamp = "7c1e5f0a-3b2d-4e8f-9a6b-1d2c3e4f5a6b",
+                ConcurrencyStamp = "9e8d7c6b-5a4f-4b3e-8d2c-1f0e9d8c7b6a"
             };
-
-            admin.PasswordHash = new PasswordHasher<IdentityUser>().HashPassword(admin, "Kachikali@123");
-
             builder.Entity<IdentityUser>().HasData(admin);
 
             //give role to admin
