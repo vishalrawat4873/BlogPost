@@ -4,8 +4,11 @@ using BlogPost.Application.Services;
 using BlogPost.Infrastructure.Data;
 using BlogPost.Infrastructure.Repositories;
 using BlogPost.Infrastructure.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-
+using Microsoft.IdentityModel.Tokens;
+ 
 namespace BlogPost.API
 {
     public class Program
@@ -18,6 +21,17 @@ namespace BlogPost.API
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddSwaggerGen();
 
+            
+
+            // Database
+            builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(
+                builder.Configuration.GetConnectionString("BlogPostConnectionString")));
+
+            builder.Services.AddDbContext<AuthDbContext>(options => options.UseSqlServer(
+                           builder.Configuration.GetConnectionString("BlogPostConnectionString")));
+
+
+
             // Dependency injection
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
             builder.Services.AddScoped<ICategoryService, CategoryService>();
@@ -26,21 +40,47 @@ namespace BlogPost.API
             builder.Services.AddScoped<IImageRepository, ImageRepository>();
             builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
             builder.Services.AddScoped<IImageService, ImageService>();
+            builder.Services.AddIdentityCore<IdentityUser>().AddRoles<IdentityRole>()
+                .AddTokenProvider<DataProtectorTokenProvider<IdentityUser>>("BlogPost")
+                .AddEntityFrameworkStores<AuthDbContext>()
+                .AddDefaultTokenProviders();
 
+            builder.Services.Configure<IdentityOptions>(options =>
+            {
+                options.Password.RequireDigit = false;
+                options.Password.RequireLowercase = false;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequireUppercase = false;
+                options.Password.RequiredLength = 6;
+                options.Password.RequiredUniqueChars = 1;
+
+            });
+            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+                    {
+                        AuthenticationType = "jwt",
+                        ValidateIssuer = true,
+                        ValidateAudience = true,
+                        ValidateLifetime = true,
+                        ValidateIssuerSigningKey = true,
+                        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+                        ValidAudience = builder.Configuration["Jwt:Audience"],
+                        IssuerSigningKey =
+                        new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))
+                    };
+
+                });
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AllowFrontend", policy =>
                 {
-                    policy.WithOrigins("http://localhost:4200")  
+                    policy.WithOrigins("http://localhost:4200")
                           .AllowAnyHeader()
                           .AllowAnyMethod();
                 });
             });
-
-            // Database
-            builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(
-                builder.Configuration.GetConnectionString("BlogPostConnectionString")));
-
             var app = builder.Build();
 
             if (app.Environment.IsDevelopment())
@@ -52,7 +92,7 @@ namespace BlogPost.API
             app.UseHttpsRedirection();
             app.UseStaticFiles();
             app.UseCors("AllowFrontend");
-
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllers();
