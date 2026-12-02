@@ -165,7 +165,7 @@ namespace BlogPost.Infrastructure.Migrations.AuthDb
                             LockoutEnabled = false,
                             NormalizedEmail = "VISHALRAWATSSR@GMAIL.COM",
                             NormalizedUserName = "VISHAL@ADMIN.COM",
-                            PasswordHash = "AQAAAAIAAYagAAAAEKDaso1tZI6aXqQhY1hVJMdrCtFQouMbWUT46202T08idLx0GCX1dmBLnnswseu5lw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEElGSJwH3Gtm7A77wOCglhlDnHFSN8dVPZUgAb4TFvJhb5D2DsY2WPjLK0zy49pLkw==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "7c1e5f0a-3b2d-4e8f-9a6b-1d2c3e4f5a6b",
                             TwoFactorEnabled = false,

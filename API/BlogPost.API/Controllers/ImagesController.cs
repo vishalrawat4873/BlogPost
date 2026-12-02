@@ -1,5 +1,7 @@
+using BlogPost.API.Models;
 using BlogPost.Application.DTOs.BlogImage;
 using BlogPost.Application.Interfaces.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -28,23 +30,23 @@ namespace BlogPost.API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> UploadImage(
-            [FromForm] IFormFile file,
-            [FromForm] string? fileName,
-            [FromForm] string? title)
+        [Authorize(Roles = "Writer")]
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> UploadImage([FromForm] ImageUploadRequest request)
         {
-            ValidateFileUpload(file);
+            ValidateFileUpload(request.File);
 
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
 
+            var file = request.File;
             var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
 
-            var sanitizedFileName = string.IsNullOrWhiteSpace(fileName)
+            var sanitizedFileName = string.IsNullOrWhiteSpace(request.FileName)
                 ? Path.GetFileNameWithoutExtension(file.FileName)
-                : Path.GetFileNameWithoutExtension(fileName).Trim();
+                : Path.GetFileNameWithoutExtension(request.FileName).Trim();
 
             // Append unique identifier to avoid name collisions
             var uniqueFileName = $"{sanitizedFileName}-{Guid.NewGuid().ToString()[..8]}";
@@ -56,7 +58,7 @@ namespace BlogPost.API.Controllers
                 FileStream = stream,
                 FileName = uniqueFileName,
                 FileExtension = fileExtension,
-                Title = string.IsNullOrWhiteSpace(title) ? sanitizedFileName : title.Trim()
+                Title = string.IsNullOrWhiteSpace(request.Title) ? sanitizedFileName : request.Title.Trim()
             };
 
             var imageDto = await _imageService.UploadAsync(uploadDto);

@@ -1,0 +1,61 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+          <h2 class="h4 fw-bold mb-1 text-center">Create Account</h2>
+          <p class="text-muted small text-center mb-4">Register as a Reader on BlogPost</p>
+
+          @if (errorMessage()) {
+            <div class="alert alert-danger py-2 small" role="alert">
+              {{ errorMessage() }}
+            </div>
+          }
+
+          <form [formGroup]="registerForm" (ngSubmit)="onFormSubmit()">
+            <div class="mb-3">
+              <label for="email" class="form-label">Email</label>
+              <input
+                type="email"
+                id="email"
+                class="form-control"
+                formControlName="email"
+                placeholder="you@example.com"
+              />
+              @if (registerForm.controls.email.touched && registerForm.controls.email.invalid) {
+                <div class="text-danger small mt-1">Please enter a valid email address.</div>
+              }
+            </div>
+
+            <div class="mb-3">
+              <label for="password" class="form-label">Password</label>
+              <input
+                type="password"
+                id="password"
+                class="form-control"
+                formControlName="password"
+                placeholder="Minimum 6 characters"
+              />
+              @if (registerForm.controls.password.touched && registerForm.controls.password.invalid) {
+                <div class="text-danger small mt-1">Password must be at least 6 characters.</div>
+              }
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-primary w-100"
+              [disabled]="isSubmitting()"
+            >
+              {{ isSubmitting() ? 'Creating account...' : 'Register' }}
+            </button>
+          </form>
+
+          <p class="text-center small text-muted mt-3 mb-0">
+            Already have an account?
+            <a [routerLink]="['/login']" class="text-decoration-none">Login</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

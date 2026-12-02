@@ -1,5 +1,6 @@
 using BlogPost.Application.DTOs.Blog;
 using BlogPost.Application.Interfaces.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading.Tasks;
@@ -46,6 +47,7 @@ namespace BlogPost.API.Controllers
         }
 
         [HttpDelete("{id:Guid}")]
+        [Authorize(Roles = "Writer")]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
             var result = await _blogService.DeleteAsync(id);
@@ -58,6 +60,7 @@ namespace BlogPost.API.Controllers
         }
 
         [HttpPut("{id:Guid}")]
+        [Authorize(Roles = "Writer")]
         public async Task<IActionResult> UpdateAsync(Guid id, UpdateBlogDto updateBlogDto)
         {
             var updateBlog = await _blogService.UpdateAsync(id, updateBlogDto);
@@ -69,6 +72,7 @@ namespace BlogPost.API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Writer")]
         public async Task<IActionResult> CreateAsync(CreateBlogDto createBlogDto)
         {
             return Ok(await _blogService.CreateAsync(createBlogDto));

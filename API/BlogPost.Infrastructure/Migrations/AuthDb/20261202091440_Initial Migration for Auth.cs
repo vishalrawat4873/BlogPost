@@ -170,7 +170,7 @@ namespace BlogPost.Infrastructure.Migrations.AuthDb
             migrationBuilder.InsertData(
                 table: "AspNetUsers",
                 columns: new[] { "Id", "AccessFailedCount", "ConcurrencyStamp", "Email", "EmailConfirmed", "LockoutEnabled", "LockoutEnd", "NormalizedEmail", "NormalizedUserName", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "SecurityStamp", "TwoFactorEnabled", "UserName" },
-                values: new object[] { "d613618d-b74e-414d-8a18-5addde6d751a", 0, "9e8d7c6b-5a4f-4b3e-8d2c-1f0e9d8c7b6a", "vishalrawatssr@gmail.com", true, false, null, "VISHALRAWATSSR@GMAIL.COM", "VISHAL@ADMIN.COM", "AQAAAAIAAYagAAAAEKDaso1tZI6aXqQhY1hVJMdrCtFQouMbWUT46202T08idLx0GCX1dmBLnnswseu5lw==", null, false, "7c1e5f0a-3b2d-4e8f-9a6b-1d2c3e4f5a6b", false, "vishal@admin.com" });
+                values: new object[] { "d613618d-b74e-414d-8a18-5addde6d751a", 0, "9e8d7c6b-5a4f-4b3e-8d2c-1f0e9d8c7b6a", "vishalrawatssr@gmail.com", true, false, null, "VISHALRAWATSSR@GMAIL.COM", "VISHAL@ADMIN.COM", "AQAAAAIAAYagAAAAEElGSJwH3Gtm7A77wOCglhlDnHFSN8dVPZUgAb4TFvJhb5D2DsY2WPjLK0zy49pLkw==", null, false, "7c1e5f0a-3b2d-4e8f-9a6b-1d2c3e4f5a6b", false, "vishal@admin.com" });
 
             migrationBuilder.InsertData(
                 table: "AspNetUserRoles",

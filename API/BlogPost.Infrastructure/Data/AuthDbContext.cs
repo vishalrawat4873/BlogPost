@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -54,7 +54,7 @@ namespace BlogPost.Infrastructure.Data
                 NormalizedUserName = "VISHAL@ADMIN.COM",
                 NormalizedEmail = "VISHALRAWATSSR@GMAIL.COM",
                 EmailConfirmed = true,
-                PasswordHash = "AQAAAAIAAYagAAAAEKDaso1tZI6aXqQhY1hVJMdrCtFQouMbWUT46202T08idLx0GCX1dmBLnnswseu5lw==",
+                PasswordHash = "AQAAAAIAAYagAAAAEElGSJwH3Gtm7A77wOCglhlDnHFSN8dVPZUgAb4TFvJhb5D2DsY2WPjLK0zy49pLkw==",
                 SecurityStamp = "7c1e5f0a-3b2d-4e8f-9a6b-1d2c3e4f5a6b",
                 ConcurrencyStamp = "9e8d7c6b-5a4f-4b3e-8d2c-1f0e9d8c7b6a"
             };

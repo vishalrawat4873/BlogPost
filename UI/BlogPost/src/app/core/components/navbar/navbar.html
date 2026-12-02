@@ -24,36 +24,47 @@
           Home
         </a>
 
-        <!-- Admin Dropdown Menu -->
-        <button mat-button [matMenuTriggerFor]="adminMenu" class="nav-link-btn">
-          <mat-icon class="me-1">admin_panel_settings</mat-icon>
-          Admin
-          <mat-icon class="dropdown-chevron">expand_more</mat-icon>
-        </button>
+        <!-- Admin Dropdown Menu (Writers only) -->
+        @if (authService.isWriter()) {
+          <button mat-button [matMenuTriggerFor]="adminMenu" class="nav-link-btn">
+            <mat-icon class="me-1">admin_panel_settings</mat-icon>
+            Admin
+            <mat-icon class="dropdown-chevron">expand_more</mat-icon>
+          </button>
 
-        <mat-menu #adminMenu="matMenu" class="modern-dropdown-menu" xPosition="after">
-          <!-- Categories -->
-          <a mat-menu-item [routerLink]="['/admin', 'categories']">
-            <mat-icon class="text-primary">category</mat-icon>
-            <span>Categories</span>
-          </a>
-         
+          <mat-menu #adminMenu="matMenu" class="modern-dropdown-menu" xPosition="after">
+            <a mat-menu-item [routerLink]="['/admin', 'categories']">
+              <mat-icon class="text-primary">category</mat-icon>
+              <span>Categories</span>
+            </a>
 
-          <!-- Divider -->
-          <div class="dropdown-divider my-1"></div>
+            <div class="dropdown-divider my-1"></div>
 
-          <!-- Blog Posts -->
-          <a mat-menu-item [routerLink]="['/admin', 'blogs']">
-            <mat-icon class="text-info">article</mat-icon>
-            <span>Blog Posts</span>
-          </a>
-           
-        </mat-menu>
+            <a mat-menu-item [routerLink]="['/admin', 'blogs']">
+              <mat-icon class="text-info">article</mat-icon>
+              <span>Blog Posts</span>
+            </a>
+          </mat-menu>
+        }
       </nav>
     </div>
 
-    <!-- Right: Quick Actions & Mobile Menu -->
-    <div class="d-flex align-items-center gap-2"> 
+    <!-- Right: Auth Actions & Mobile Menu -->
+    <div class="d-flex align-items-center gap-2">
+      <!-- Desktop Auth Controls -->
+      <div class="d-none d-md-flex align-items-center gap-2">
+        @if (authService.user(); as currentUser) {
+          <span class="text-muted small me-2">{{ currentUser.email }}</span>
+          <button mat-stroked-button (click)="onLogout()">
+            <mat-icon class="me-1">logout</mat-icon>
+            Logout
+          </button>
+        } @else {
+          <a [routerLink]="['/login']" mat-button>Login</a>
+          <a [routerLink]="['/register']" mat-flat-button color="primary">Register</a>
+        }
+      </div>
+
       <!-- Mobile Menu Button -->
       <button mat-icon-button [matMenuTriggerFor]="mobileMenu" class="d-md-none text-secondary" aria-label="Open menu">
         <mat-icon>menu</mat-icon>
@@ -64,22 +75,41 @@
           <mat-icon>home</mat-icon>
           <span>Home</span>
         </a>
-        <a mat-menu-item [routerLink]="['/admin', 'categories']">
-          <mat-icon class="text-primary">category</mat-icon>
-          <span>Categories</span>
-        </a>
-        <a mat-menu-item [routerLink]="['/admin', 'categories', 'add-category']">
-          <mat-icon class="text-success">add_circle</mat-icon>
-          <span>Add Category</span>
-        </a>
-        <a mat-menu-item [routerLink]="['/admin', 'blogs']">
-          <mat-icon class="text-info">article</mat-icon>
-          <span>Blog Posts</span>
-        </a>
-        <a mat-menu-item [routerLink]="['/admin', 'blogs', 'add-blog']">
-          <mat-icon class="text-warning">post_add</mat-icon>
-          <span>Add Blog Post</span>
-        </a>
+        @if (authService.isWriter()) {
+          <a mat-menu-item [routerLink]="['/admin', 'categories']">
+            <mat-icon class="text-primary">category</mat-icon>
+            <span>Categories</span>
+          </a>
+          <a mat-menu-item [routerLink]="['/admin', 'categories', 'add-category']">
+            <mat-icon class="text-success">add_circle</mat-icon>
+            <span>Add Category</span>
+          </a>
+          <a mat-menu-item [routerLink]="['/admin', 'blogs']">
+            <mat-icon class="text-info">article</mat-icon>
+            <span>Blog Posts</span>
+          </a>
+          <a mat-menu-item [routerLink]="['/admin', 'blogs', 'add-blog']">
+            <mat-icon class="text-warning">post_add</mat-icon>
+            <span>Add Blog Post</span>
+          </a>
+        }
+        <div class="dropdown-divider my-1"></div>
+        @if (authService.user(); as currentUser) {
+          <div class="px-3 py-1 text-muted small">{{ currentUser.email }}</div>
+          <button mat-menu-item (click)="onLogout()">
+            <mat-icon>logout</mat-icon>
+            <span>Logout</span>
+          </button>
+        } @else {
+          <a mat-menu-item [routerLink]="['/login']">
+            <mat-icon>login</mat-icon>
+            <span>Login</span>
+          </a>
+          <a mat-menu-item [routerLink]="['/register']">
+            <mat-icon>person_add</mat-icon>
+            <span>Register</span>
+          </a>
+        }
       </mat-menu>
     </div>
 

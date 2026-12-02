@@ -1,6 +1,5 @@
-﻿using BlogPost.Application.DTOs.Auth;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
+using BlogPost.Application.DTOs.Auth;
+using BlogPost.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BlogPost.API.Controllers
@@ -9,56 +8,43 @@ namespace BlogPost.API.Controllers
     [ApiController]
     public class AuthController : ControllerBase
     {
-        private readonly UserManager<IdentityUser> _userManager;
-        public AuthController(UserManager<IdentityUser> userManager)
+        private readonly IAuthService _authService;
+
+        public AuthController(IAuthService authService)
         {
-            _userManager = userManager;
+            _authService = authService;
         }
+
+        [HttpPost]
+        [Route("login")]
+        public async Task<IActionResult> Login([FromBody] LoginRequestDto loginRequestDto)
+        {
+            var response = await _authService.LoginAsync(loginRequestDto);
+            if (response is not null)
+            {
+                return Ok(response);
+            }
+
+            ModelState.AddModelError("", "Email or Password Incorrect");
+            return ValidationProblem(ModelState);
+        }
+
         [HttpPost]
         [Route("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequestDto registerRequestDto)
         {
-            var user = new IdentityUser
+            var (succeeded, errors) = await _authService.RegisterAsync(registerRequestDto);
+            if (succeeded)
             {
-                UserName = registerRequestDto.Email?.Trim(),
-                Email = registerRequestDto.Email?.Trim(),
-                PasswordHash = registerRequestDto.Password
-            };
-            //create user
-            var identityResult = await _userManager.CreateAsync(user, registerRequestDto.Password);
-            if (identityResult.Succeeded)
-            {
-                //Add role to user(Reader)
-                identityResult = await _userManager.AddToRoleAsync(user, "Reader");
-                if (identityResult.Succeeded)
-                {
-                    return Ok();
-                }
-                else
-                {
-                    if (identityResult.Errors.Any())
-                    {
-                        foreach (var error in identityResult.Errors)
-                        {
-                            ModelState.AddModelError("", error.Description);
-                        }
-
-                    }
-                }
+                return Ok();
             }
-            else
-            {
-                if (identityResult.Errors.Any())
-                {
-                    foreach (var error in identityResult.Errors)
-                    {
-                        ModelState.AddModelError("", error.Description);
-                        }
 
-                }
+            foreach (var error in errors)
+            {
+                ModelState.AddModelError("", error);
             }
+
             return ValidationProblem(ModelState);
         }
     }
 }
-    

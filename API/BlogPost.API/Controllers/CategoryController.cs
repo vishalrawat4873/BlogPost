@@ -1,5 +1,6 @@
-﻿using BlogPost.Application.DTOs.Category;
+using BlogPost.Application.DTOs.Category;
 using BlogPost.Application.Interfaces.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -30,6 +31,7 @@ namespace BlogPost.API.Controllers
         }
         
         [HttpPost]
+        [Authorize(Roles = "Writer")]
         public async Task<IActionResult> CreateCategory(CreateCategoryDto createCategoryDto)
         {
             var category = await _categoryService.CreateAsync(createCategoryDto);
@@ -37,6 +39,7 @@ namespace BlogPost.API.Controllers
         }
         
         [HttpPut("{id:Guid}")]
+        [Authorize(Roles = "Writer")]
         public async Task<IActionResult> UpdateCategory(Guid id, UpdateCategoryDto updateCategoryDto)
         {
             var updated = await _categoryService.UpdateAsync(id, updateCategoryDto);
@@ -48,6 +51,7 @@ namespace BlogPost.API.Controllers
         }
         
         [HttpDelete("{id:Guid}")]
+        [Authorize(Roles = "Writer")]
         public async Task<IActionResult> DeleteCategoryAsync(Guid id)
         {
             return Ok(await _categoryService.DeleteAsync(id));
