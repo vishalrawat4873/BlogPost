@@ -4,6 +4,7 @@ using BlogPost.Application.Services;
 using BlogPost.Infrastructure.Data;
 using BlogPost.Infrastructure.Repositories;
 using BlogPost.Infrastructure.Services;
+using BlogPost.Infrastructure.Settings;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -42,6 +43,9 @@ namespace BlogPost.API
             builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
             builder.Services.AddScoped<IImageService, ImageService>();
             builder.Services.AddScoped<ITokenService, TokenService>();
+            builder.Services.Configure<EmailSettings>(
+                builder.Configuration.GetSection("EmailSettings"));
+            builder.Services.AddScoped<IEmailService, EmailService>();
             builder.Services.AddScoped<IAuthRepository, AuthRepository>();
             builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddIdentityCore<IdentityUser>().AddRoles<IdentityRole>()

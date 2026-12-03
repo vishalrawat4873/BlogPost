@@ -2,7 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { tap } from 'rxjs';
 import { environment } from '../../../../environments/environment.development';
-import { LoginRequest, LoginResponse, RegisterRequest, User } from '../models/auth.model';
+import {
+  ForgotPasswordRequest,
+  LoginRequest,
+  LoginResponse,
+  RegisterRequest,
+  ResetPasswordRequest,
+  User,
+} from '../models/auth.model';
 
 const TOKEN_STORAGE_KEY = 'auth-token';
 const USER_STORAGE_KEY = 'auth-user';
@@ -36,6 +43,20 @@ export class AuthService {
 
   register(request: RegisterRequest) {
     return this.http.post<void>(`${this.apiBaseUrl}/api/Auth/register`, request);
+  }
+
+  forgotPassword(request: ForgotPasswordRequest) {
+    return this.http.post<{ message: string }>(
+      `${this.apiBaseUrl}/api/Auth/forgot-password`,
+      request
+    );
+  }
+
+  resetPassword(request: ResetPasswordRequest) {
+    return this.http.post<{ message: string }>(
+      `${this.apiBaseUrl}/api/Auth/reset-password`,
+      request
+    );
   }
 
   logout(): void {

@@ -46,5 +46,33 @@ namespace BlogPost.API.Controllers
 
             return ValidationProblem(ModelState);
         }
+
+        [HttpPost]
+        [Route("forgot-password")]
+        public async Task<IActionResult> ForgotPassword(
+            [FromBody] ForgotPasswordRequestDto forgotPasswordRequestDto,
+            CancellationToken cancellationToken)
+        {
+            await _authService.ForgotPasswordAsync(forgotPasswordRequestDto, cancellationToken);
+            return Ok(new { message = "If the email exists, a reset link has been sent." });
+        }
+
+        [HttpPost]
+        [Route("reset-password")]
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequestDto resetPasswordRequestDto)
+        {
+            var (succeeded, errors) = await _authService.ResetPasswordAsync(resetPasswordRequestDto);
+            if (succeeded)
+            {
+                return Ok(new { message = "Password has been reset successfully." });
+            }
+
+            foreach (var error in errors)
+            {
+                ModelState.AddModelError("", error);
+            }
+
+            return ValidationProblem(ModelState);
+        }
     }
 }

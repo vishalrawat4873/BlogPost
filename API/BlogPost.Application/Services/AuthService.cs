@@ -8,11 +8,16 @@ namespace BlogPost.Application.Services
     {
         private readonly IAuthRepository _authRepository;
         private readonly ITokenService _tokenService;
+        private readonly IEmailService _emailService;
 
-        public AuthService(IAuthRepository authRepository, ITokenService tokenService)
+        public AuthService(
+            IAuthRepository authRepository,
+            ITokenService tokenService,
+            IEmailService emailService)
         {
             _authRepository = authRepository;
             _tokenService = tokenService;
+            _emailService = emailService;
         }
 
         public async Task<LoginResponseDto?> LoginAsync(LoginRequestDto loginRequestDto)
@@ -39,6 +44,31 @@ namespace BlogPost.Application.Services
         public Task<(bool Succeeded, IEnumerable<string> Errors)> RegisterAsync(RegisterRequestDto registerRequestDto)
         {
             return _authRepository.RegisterAsync(registerRequestDto.Email, registerRequestDto.Password);
+        }
+
+        public async Task ForgotPasswordAsync(
+            ForgotPasswordRequestDto forgotPasswordRequestDto,
+            CancellationToken cancellationToken = default)
+        {
+            var (email, token) = await _authRepository.GeneratePasswordResetTokenAsync(forgotPasswordRequestDto.Email);
+            if (email is null || token is null)
+            {
+                return;
+            }
+
+            var resetLink = $"http://localhost:4200/reset-password?email={Uri.EscapeDataString(email)}&token={Uri.EscapeDataString(token)}";
+            var htmlBody = $"<p>Click <a href=\"{resetLink}\">here</a> to reset your password.</p>";
+
+            await _emailService.SendAsync(email, "Reset your password", htmlBody, cancellationToken);
+        }
+
+        public Task<(bool Succeeded, IEnumerable<string> Errors)> ResetPasswordAsync(
+            ResetPasswordRequestDto resetPasswordRequestDto)
+        {
+            return _authRepository.ResetPasswordAsync(
+                resetPasswordRequestDto.Email,
+                resetPasswordRequestDto.Token,
+                resetPasswordRequestDto.NewPassword);
         }
     }
 }

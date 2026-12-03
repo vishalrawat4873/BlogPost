@@ -53,5 +53,37 @@ namespace BlogPost.Infrastructure.Repositories
 
             return (true, Enumerable.Empty<string>());
         }
+
+        public async Task<(string? Email, string? Token)> GeneratePasswordResetTokenAsync(string email)
+        {
+            var identityUser = await _userManager.FindByEmailAsync(email.Trim());
+            if (identityUser is null || string.IsNullOrWhiteSpace(identityUser.Email))
+            {
+                return (null, null);
+            }
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(identityUser);
+            return (identityUser.Email, token);
+        }
+
+        public async Task<(bool Succeeded, IEnumerable<string> Errors)> ResetPasswordAsync(
+            string email,
+            string token,
+            string newPassword)
+        {
+            var identityUser = await _userManager.FindByEmailAsync(email.Trim());
+            if (identityUser is null)
+            {
+                return (false, new[] { "Invalid password reset request." });
+            }
+
+            var result = await _userManager.ResetPasswordAsync(identityUser, token, newPassword);
+            if (!result.Succeeded)
+            {
+                return (false, result.Errors.Select(e => e.Description));
+            }
+
+            return (true, Enumerable.Empty<string>());
+        }
     }
 }

@@ -9,6 +9,8 @@ import { AddBlog } from './features/blog-post/add-blog/add-blog';
 import { EditBlog } from './features/blog-post/edit-blog/edit-blog';
 import { Login } from './features/auth/login/login';
 import { Register } from './features/auth/register/register';
+import { ForgotPassword } from './features/auth/forgot-password/forgot-password';
+import { ResetPassword } from './features/auth/reset-password/reset-password';
 import { authGuard } from './features/auth/guards/auth.guard';
 
 export const routes: Routes = [
@@ -23,6 +25,14 @@ export const routes: Routes = [
   {
     path: 'register',
     component: Register,
+  },
+  {
+    path: 'forgot-password',
+    component: ForgotPassword,
+  },
+  {
+    path: 'reset-password',
+    component: ResetPassword,
   },
   {
     path: 'blog/:url',
